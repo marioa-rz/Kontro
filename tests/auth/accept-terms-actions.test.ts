@@ -11,8 +11,11 @@ vi.mock("next/navigation", () => ({
 
 import { acceptTermsAction } from "@/app/auth/accept-terms/actions";
 
-function mockSupabase(user: { id: string } | null) {
-  const eq = vi.fn().mockResolvedValue({ data: null, error: null });
+function mockSupabase(
+  user: { id: string } | null,
+  updateError: { message: string } | null = null,
+) {
+  const eq = vi.fn().mockResolvedValue({ data: null, error: updateError });
   const update = vi.fn(() => ({ eq }));
   const from = vi.fn(() => ({ update }));
 
@@ -44,5 +47,14 @@ describe("acceptTermsAction", () => {
     expect(supabase.from).toHaveBeenCalledWith("profiles");
     expect(supabase.update).toHaveBeenCalledWith({ terms_accepted: true });
     expect(supabase.eq).toHaveBeenCalledWith("id", "user-1");
+  });
+
+  it("throws when saving terms acceptance fails", async () => {
+    const supabase = mockSupabase({ id: "user-1" }, { message: "db error" });
+    createClient.mockResolvedValue(supabase);
+
+    await expect(acceptTermsAction()).rejects.toThrow(
+      "Unable to save terms acceptance: db error",
+    );
   });
 });
