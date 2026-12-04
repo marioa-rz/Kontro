@@ -147,7 +147,7 @@ describe("NewCategoryDialog", () => {
 
     expect(createCategoryAction).toHaveBeenCalledWith({
       group: "needs",
-      icon: "🏷️",
+      icon: "",
       isService: false,
       monthlyLimit: 0,
       name: "Groceries",
@@ -436,7 +436,7 @@ describe("NewCategoryDialog", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("toggles the selected emoji when a different one is clicked", () => {
+  it("does not render an emoji picker in the category dialog", () => {
     render(
       <NewCategoryDialog
         open
@@ -445,18 +445,8 @@ describe("NewCategoryDialog", () => {
       />,
     );
 
-    const defaultButton = screen.getByLabelText("Outros");
-    const groceriesButton = screen.getByLabelText("Mercado");
-
-    expect(defaultButton).toHaveAttribute("aria-pressed", "true");
-    expect(groceriesButton).toHaveAttribute("aria-pressed", "false");
-
-    fireEvent.click(groceriesButton);
-
-    expect(groceriesButton).toHaveAttribute("aria-pressed", "true");
-    expect(groceriesButton.className).toContain("border-primary");
-    expect(defaultButton).toHaveAttribute("aria-pressed", "false");
-    expect(defaultButton.className).toContain("border-border");
+    expect(screen.queryByLabelText("Outros")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Mercado")).not.toBeInTheDocument();
   });
 
   it("changes the group via the select dropdown", async () => {

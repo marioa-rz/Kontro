@@ -6,12 +6,12 @@ import { LoginCard } from "@/components/auth/login-card";
 import { useI18n } from "@/lib/i18n";
 
 const FEATURES = [
-  { icon: "💰", key: "income" },
-  { icon: "🎯", key: "goals" },
-  { icon: "📊", key: "reports" },
-  { icon: "🔒", key: "control" },
-  { icon: "🏷️", key: "smartCategories" },
-  { icon: "🆓", key: "free" },
+  { key: "income" },
+  { key: "goals" },
+  { key: "reports" },
+  { key: "control" },
+  { key: "smartCategories" },
+  { key: "free" },
 ] as const;
 
 type Translate = (key: string) => string;
@@ -48,9 +48,6 @@ function LandingFeatures({ t }: { t: Translate }) {
           key={f.key}
           className="rounded-xl border border-foreground/10 bg-foreground/5 p-5 flex flex-col gap-2"
         >
-          <span className="text-2xl" aria-hidden="true">
-            {f.icon}
-          </span>
           <h2 className="font-semibold text-foreground text-sm">
             {t(`landing.feature.${f.key}.title`)}
           </h2>

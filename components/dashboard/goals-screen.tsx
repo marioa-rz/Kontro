@@ -82,7 +82,6 @@ type GoalFormState = {
   targetAmount: number;
 };
 
-const goalIcons = ["🎯", "🏦", "✈️", "🚗", "🏠", "📈", "🎓", "💻"];
 // Fixed hex values (not CSS var(--...) references) because the goal color
 // is persisted server-side and validated against a strict hex pattern
 // (see app/goals/actions.ts) — a stored value must render the same way
@@ -107,7 +106,7 @@ function getInitialGoalForm(): GoalFormState {
     color: goalColors[0],
     currentAmount: 0,
     deadline: nextYear,
-    icon: goalIcons[0],
+    icon: "",
     name: "",
     targetAmount: 0,
   };
@@ -725,32 +724,11 @@ function GoalsList({
   );
 }
 
-function GoalIconPicker({
-  value,
-  onChange,
-}: {
+function GoalIconPicker(_props: {
   value: string;
   onChange: (icon: string) => void;
 }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {goalIcons.map((icon) => (
-        <button
-          key={icon}
-          type="button"
-          className={cn(
-            "flex size-9 items-center justify-center rounded-md border bg-background text-lg",
-            value === icon
-              ? "border-primary ring-2 ring-primary/40"
-              : "border-border",
-          )}
-          onClick={() => onChange(icon)}
-        >
-          {icon}
-        </button>
-      ))}
-    </div>
-  );
+  return null;
 }
 
 function GoalColorPicker({
