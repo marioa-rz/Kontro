@@ -31,7 +31,7 @@ const goalSchema = z
       .string()
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/),
-    icon: z.string().trim().min(1).max(32),
+    icon: z.string().trim().max(32),
     name: z.string().trim().min(1).max(160),
     targetAmount: z.number().finite().positive().max(1_000_000_000),
   })

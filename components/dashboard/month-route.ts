@@ -1,9 +1,12 @@
-import { getGuatemalaMonthValue } from "@/lib/datetime/guatemala";
+import {
+  getGuatemalaMonthValue,
+  isValidMonthValue,
+} from "@/lib/datetime/guatemala";
 
 export function getMonthFromSearchParams(searchParams: URLSearchParams) {
   const month = searchParams.get("month");
 
-  return month?.match(/^\d{4}-\d{2}$/) ? month : null;
+  return isValidMonthValue(month) ? month : null;
 }
 
 export function getCurrentMonthValue() {

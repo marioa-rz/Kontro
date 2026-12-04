@@ -61,67 +61,52 @@ function usePrefetchSidebarRoutes({
   const prefetched = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    // Start prefetch only after the page has fully loaded (or after 1s fallback).
-    const startPrefetch = () => {
-      const prefetchRoutes = () => {
-        for (const route of getPrefetchTargets(pathname, searchParams)) {
-          if (!prefetched.current.has(route)) {
-            prefetched.current.add(route);
-            try {
-              router.prefetch(route);
-            } catch {}
-          }
-        }
-      };
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    let fallbackId: number | null = null;
 
+    const prefetchRoutes = () => {
+      for (const route of getPrefetchTargets(pathname, searchParams)) {
+        if (!prefetched.current.has(route)) {
+          prefetched.current.add(route);
+          try {
+            router.prefetch(route);
+          } catch {}
+        }
+      }
+    };
+
+    const startPrefetch = () => {
       if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(prefetchRoutes);
+        idleId = window.requestIdleCallback(prefetchRoutes);
       } else {
-        window.setTimeout(prefetchRoutes, 300);
+        timeoutId = window.setTimeout(prefetchRoutes, 300);
       }
     };
 
     if (document.readyState === "complete") {
       startPrefetch();
-    } else {
-      const onLoad = () => startPrefetch();
-      window.addEventListener("load", onLoad, { once: true });
-      // Fallback: start after 1s if load doesn't fire for some reason
-      const fallbackId = window.setTimeout(startPrefetch, 1000);
-
       return () => {
-        window.removeEventListener("load", onLoad);
-        window.clearTimeout(fallbackId);
+        if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+          window.cancelIdleCallback(idleId);
+        }
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
       };
     }
+
+    const onLoad = () => startPrefetch();
+    window.addEventListener("load", onLoad, { once: true });
+    fallbackId = window.setTimeout(startPrefetch, 1000);
+
+    return () => {
+      window.removeEventListener("load", onLoad);
+      if (fallbackId !== null) window.clearTimeout(fallbackId);
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
   }, [pathname, router, searchParams]);
-}
-
-function useRefreshOnPathnameChange({
-  pathname,
-  router,
-}: {
-  pathname: string;
-  router: ReturnType<typeof useRouter>;
-}) {
-  const didMount = useRef(false);
-  const lastRefreshed = useRef<string | null>(null);
-
-  useEffect(() => {
-    // Only refresh once per pathname change and avoid repeated refreshes.
-    if (!didMount.current) {
-      didMount.current = true;
-      lastRefreshed.current = pathname;
-      return;
-    }
-
-    if (lastRefreshed.current === pathname) return;
-
-    lastRefreshed.current = pathname;
-    const refreshTimeoutId = window.setTimeout(() => router.refresh(), 250);
-
-    return () => window.clearTimeout(refreshTimeoutId);
-  }, [pathname, router]);
 }
 
 export function NavigationPrefetcher() {
@@ -131,7 +116,6 @@ export function NavigationPrefetcher() {
 
   useMonthQueryParamSync({ pathname, router, searchParams });
   usePrefetchSidebarRoutes({ pathname, router, searchParams });
-  useRefreshOnPathnameChange({ pathname, router });
 
   return null;
 }

@@ -200,7 +200,7 @@ function buildCreditCardInvoiceTransaction(options: {
     date: cycle.dueDate,
     descriptionKey: "transaction.creditCardInvoice",
     group: "needs",
-    icon: "💳",
+    icon: "",
     id: invoiceId,
     invoice: {
       closingDate: cycle.closingDate,

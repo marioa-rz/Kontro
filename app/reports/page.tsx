@@ -17,10 +17,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const selectedPeriod = Array.isArray(resolvedSearchParams?.period)
     ? resolvedSearchParams.period[0]
     : resolvedSearchParams?.period;
-  const reportsData = await getReportsData(
-    selectedMonth,
-    Number(selectedPeriod),
-  );
+  const parsedPeriod = selectedPeriod ? Number(selectedPeriod) : undefined;
+  const reportsData = await getReportsData(selectedMonth, parsedPeriod);
 
   return (
     <AppShell>

@@ -5,7 +5,10 @@ import {
   deleteCategoryAction,
   updateCategoryAction,
 } from "@/app/transactions/actions"
-import { listCategoryOverview } from "@/lib/finance/transactions"
+import {
+  getUserContext,
+  listCategoryOverview,
+} from "@/lib/finance/transactions"
 
 type CategoriesPageProps = {
   searchParams?: Promise<{
@@ -20,10 +23,11 @@ export default async function CategoriesPage({
   const selectedMonth = Array.isArray(resolvedSearchParams?.month)
     ? resolvedSearchParams.month[0]
     : resolvedSearchParams?.month;
-  const categories = await listCategoryOverview(selectedMonth)
+  const userContext = await getUserContext();
+  const categories = await listCategoryOverview(selectedMonth, userContext);
 
   return (
-    <AppShell>
+    <AppShell userContext={userContext}>
       <CategoriesScreen
         categories={categories}
         createCategoryAction={createCategoryAction}

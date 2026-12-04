@@ -32,7 +32,6 @@ import {
   type UpdateCategoryInput,
 } from "@/lib/finance/transactions";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 type NewCategoryDialogProps = {
   readonly category?: UpdateCategoryInput & {
@@ -64,25 +63,6 @@ function groupForMovementType(type: MovementType): CategoryGroup {
   if (type === "saving") return "savings";
   return "needs";
 }
-const emojiOptions = [
-  { emoji: "🏠", label: "Moradia" },
-  { emoji: "🛒", label: "Mercado" },
-  { emoji: "🍽️", label: "Alimentação" },
-  { emoji: "🚗", label: "Transporte" },
-  { emoji: "🏥", label: "Saúde" },
-  { emoji: "🏋️", label: "Academia" },
-  { emoji: "📚", label: "Educação" },
-  { emoji: "🧾", label: "Contas" },
-  { emoji: "💡", label: "Serviços" },
-  { emoji: "🎬", label: "Assinaturas" },
-  { emoji: "🎮", label: "Lazer" },
-  { emoji: "🛍️", label: "Compras" },
-  { emoji: "✈️", label: "Viagem" },
-  { emoji: "🎁", label: "Presentes" },
-  { emoji: "📈", label: "Investimentos" },
-  { emoji: "🏷️", label: "Outros" },
-];
-
 type CategoryFormDefaults = {
   group: CategoryGroup;
   icon: string;
@@ -98,7 +78,7 @@ function getCategoryFormDefaults(
   if (!category) {
     return {
       group: defaultGroup,
-      icon: "🏷️",
+      icon: "",
       isService: false,
       monthlyLimit: 0,
       name: "",
@@ -107,7 +87,7 @@ function getCategoryFormDefaults(
 
   return {
     group: category.group ?? "needs",
-    icon: category.icon ?? "🏷️",
+    icon: category.icon ?? "",
     isService: Boolean(category.isService),
     monthlyLimit: category.monthlyLimit ?? 0,
     name: category.showName === false ? "" : (category.name ?? ""),
@@ -170,35 +150,8 @@ type CategoryIconPickerProps = {
   readonly setIcon: (icon: string) => void;
 };
 
-function CategoryIconPicker({ icon, setIcon }: CategoryIconPickerProps) {
-  const { t } = useI18n();
-
-  return (
-    <div className="space-y-2">
-      <Label htmlFor="category-icon">{t("category.icon")}</Label>
-      <div className="flex items-center gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {emojiOptions.map(({ emoji, label }) => (
-            <button
-              key={emoji}
-              type="button"
-              className={cn(
-                "flex size-8 items-center justify-center rounded-md border bg-background text-lg transition-colors hover:bg-accent",
-                icon === emoji
-                  ? "border-primary bg-primary/10 ring-2 ring-primary/40"
-                  : "border-border",
-              )}
-              onClick={() => setIcon(emoji)}
-              aria-label={label}
-              aria-pressed={icon === emoji}
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+function CategoryIconPicker(_props: CategoryIconPickerProps) {
+  return null;
 }
 
 type CategoryGroupAndLimitFieldsProps = {
@@ -382,7 +335,7 @@ function useCategoryFormFields(
   defaultGroup: CategoryGroup,
   open: boolean,
 ) {
-  const [icon, setIcon] = useState("🏷️");
+  const [icon, setIcon] = useState("");
   const [name, setName] = useState("");
   const [group, setGroup] = useState<CategoryGroup>("needs");
   const [isService, setIsService] = useState(false);

@@ -885,7 +885,7 @@ describe("getDashboardData", () => {
       {
         group: "wants",
         id: "none",
-        icon: "🏷️",
+        icon: "",
         label: "none",
         monthlyLimit: 0,
       },

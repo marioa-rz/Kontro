@@ -343,7 +343,7 @@ describe("createTransaction", () => {
   it("drops only the occurrences before the user creation month", async () => {
     let captured: unknown;
     setup([qb({ error: null }, { onInsert: (rows) => (captured = rows) })], {
-      createdAt: "2030-02-01T00:00:00.000Z",
+      createdAt: "2030-02-01T12:00:00.000Z",
     });
     await expect(
       createTransaction({

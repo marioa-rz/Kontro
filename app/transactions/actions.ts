@@ -181,43 +181,37 @@ const deleteSubscriptionOccurrencesActionSchema = z
   })
   .strict();
 
-export async function createCategoryAction(data: CreateCategoryInput) {
-  const parsed = createCategoryActionSchema.parse(data);
-
-  await createCategory(parsed);
-
+function revalidateFinanceViews(includeNewTransaction = false) {
   revalidatePath("/budgets");
   revalidatePath("/categories");
   revalidatePath("/dashboard");
   revalidatePath("/payments");
+  revalidatePath("/reports");
   revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  if (includeNewTransaction) {
+    revalidatePath("/transactions/new");
+  }
+}
+
+export async function createCategoryAction(data: CreateCategoryInput) {
+  const parsed = createCategoryActionSchema.parse(data);
+
+  await createCategory(parsed);
+  revalidateFinanceViews(true);
 }
 
 export async function updateCategoryAction(data: UpdateCategoryInput) {
   const parsed = updateCategoryActionSchema.parse(data);
 
   await updateCategory(parsed);
-
-  revalidatePath("/budgets");
-  revalidatePath("/categories");
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function deleteCategoryAction(categoryId: string) {
   const parsedCategoryId = uuidSchema.parse(categoryId);
 
   await deleteCategory(parsedCategoryId);
-
-  revalidatePath("/budgets");
-  revalidatePath("/categories");
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function createTransactionAction(data: NewTransactionInput) {
@@ -228,10 +222,7 @@ export async function createTransactionAction(data: NewTransactionInput) {
     category: parsed.category || "none",
     paymentMethod: parsed.paymentMethod || "none",
   });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function createInvoiceAdvancePaymentAction(
@@ -243,10 +234,7 @@ export async function createInvoiceAdvancePaymentAction(
     ...parsed,
     paymentMethod: parsed.paymentMethod || "none",
   });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function createSubscriptionAction(data: CreateSubscriptionInput) {
@@ -257,10 +245,7 @@ export async function createSubscriptionAction(data: CreateSubscriptionInput) {
     category: parsed.category || "none",
     paymentMethod: parsed.paymentMethod || "none",
   });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function updateSubscriptionAction(data: UpdateSubscriptionInput) {
@@ -271,40 +256,28 @@ export async function updateSubscriptionAction(data: UpdateSubscriptionInput) {
     category: parsed.category || "none",
     paymentMethod: parsed.paymentMethod || "none",
   });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function pauseSubscriptionAction(subscriptionId: string) {
   const parsedSubscriptionId = uuidSchema.parse(subscriptionId);
 
   await setSubscriptionPaused(parsedSubscriptionId, true);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function resumeSubscriptionAction(subscriptionId: string) {
   const parsedSubscriptionId = uuidSchema.parse(subscriptionId);
 
   await setSubscriptionPaused(parsedSubscriptionId, false);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function deleteSubscriptionAction(subscriptionId: string) {
   const parsedSubscriptionId = uuidSchema.parse(subscriptionId);
 
   await deleteSubscription(parsedSubscriptionId);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function updatePaymentMethodAction(
@@ -313,11 +286,7 @@ export async function updatePaymentMethodAction(
   const parsed = updatePaymentMethodActionSchema.parse(data);
 
   await updatePaymentMethod(parsed);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function createPaymentMethodAction(
@@ -326,22 +295,14 @@ export async function createPaymentMethodAction(
   const parsed = createPaymentMethodActionSchema.parse(data);
 
   await createPaymentMethod(parsed);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function deletePaymentMethodAction(paymentMethodId: string) {
   const parsedPaymentMethodId = uuidSchema.parse(paymentMethodId);
 
   await deletePaymentMethod(parsedPaymentMethodId);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
-  revalidatePath("/transactions/new");
+  revalidateFinanceViews(true);
 }
 
 export async function updateTransactionAction(data: UpdateTransactionInput) {
@@ -352,28 +313,21 @@ export async function updateTransactionAction(data: UpdateTransactionInput) {
     category: parsed.category || "none",
     paymentMethod: parsed.paymentMethod || "none",
   });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function deleteTransactionAction(transactionId: string) {
   const parsedTransactionId = uuidSchema.parse(transactionId);
 
   await deleteTransaction(parsedTransactionId);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function deleteInstallmentsAction(data: DeleteInstallmentsInput) {
   const parsed = deleteInstallmentsActionSchema.parse(data);
 
   await deleteInstallments(parsed);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function advanceInstallmentsAction(
@@ -382,10 +336,7 @@ export async function advanceInstallmentsAction(
   const parsed = advanceInstallmentsActionSchema.parse(data);
 
   await advanceInstallments(parsed);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }
 
 export async function previewInstallmentPrepaymentAction(
@@ -402,8 +353,5 @@ export async function deleteSubscriptionOccurrencesAction(
   const parsed = deleteSubscriptionOccurrencesActionSchema.parse(data);
 
   await deleteSubscriptionOccurrences(parsed);
-
-  revalidatePath("/dashboard");
-  revalidatePath("/payments");
-  revalidatePath("/transactions");
+  revalidateFinanceViews();
 }

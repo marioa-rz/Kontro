@@ -87,7 +87,7 @@ import {
 import {
   addDaysToDateValue,
   getGuatemalaDateValue,
-  getGuatemalaMonthValue,
+  normalizeMonthValue,
 } from "@/lib/datetime/guatemala";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -2989,7 +2989,7 @@ function useTransactionsScreenNavigation({
   t: Translate;
   formatDate: FormatDate;
 }) {
-  const selectedMonth = searchParams.get("month") ?? getGuatemalaMonthValue();
+  const selectedMonth = normalizeMonthValue(searchParams.get("month"));
   const today = getGuatemalaDateValue();
   const yesterday = addDaysToDateValue(today, -1);
 
@@ -2997,6 +2997,7 @@ function useTransactionsScreenNavigation({
     const params = new URLSearchParams(searchParams.toString());
     params.delete("history");
     params.set("month", selectedMonth);
+    params.delete("history");
     return `/transactions?${params.toString()}`;
   }, [searchParams, selectedMonth]);
 

@@ -11,10 +11,11 @@ import {
   updatePaymentMethodAction,
   updateSubscriptionAction,
 } from "@/app/transactions/actions";
-import { getGuatemalaMonthValue } from "@/lib/datetime/guatemala";
+import { normalizeMonthValue } from "@/lib/datetime/guatemala";
 import {
   getPaymentsDueData,
   getTransactionFormOptions,
+  getUserContext,
   listPaymentMethodOverview,
   listSubscriptionOverview,
 } from "@/lib/finance/transactions";
@@ -25,14 +26,6 @@ type PaymentsPageProps = {
   }>;
 };
 
-function getCurrentMonthValue() {
-  return getGuatemalaMonthValue();
-}
-
-function normalizeMonthValue(month?: string) {
-  return month?.match(/^\d{4}-\d{2}$/) ? month : getCurrentMonthValue();
-}
-
 export default async function PaymentsPage({
   searchParams,
 }: PaymentsPageProps) {
@@ -41,6 +34,7 @@ export default async function PaymentsPage({
     ? resolvedSearchParams.month[0]
     : resolvedSearchParams?.month;
   const normalizedSelectedMonth = normalizeMonthValue(selectedMonth);
+  const userContext = await getUserContext();
   const [
     paymentMethods,
     subscriptions,
@@ -49,12 +43,12 @@ export default async function PaymentsPage({
   ] = await Promise.all([
     listPaymentMethodOverview(normalizedSelectedMonth),
     listSubscriptionOverview(),
-    getPaymentsDueData(normalizedSelectedMonth),
-    getTransactionFormOptions(),
+    getPaymentsDueData(normalizedSelectedMonth, userContext),
+    getTransactionFormOptions({ userContext }),
   ]);
 
   return (
-    <AppShell>
+    <AppShell userContext={userContext}>
       <PaymentsScreen
         categories={transactionFormOptions.categories}
         createInvoiceAdvancePaymentAction={createInvoiceAdvancePaymentAction}
