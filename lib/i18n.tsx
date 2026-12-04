@@ -314,6 +314,9 @@ const messages = {
     "dashboard.hero.tightBalance": "Balance under pressure",
     "dashboard.hero.addTransaction": "Add transaction",
     "dashboard.summary.currentBalance": "Available this month",
+    "dashboard.summary.accumulatedBalance": "Accumulated balance",
+    "dashboard.summary.accumulatedBalanceDescription":
+      "Through the selected month, since your first recorded transaction",
     "transaction.goalContribution": "Savings goal contribution",
     "transaction.personalDebtPayment": "Personal debt payment",
     "dashboard.summary.predictedExpenses": "Predicted",
@@ -1051,6 +1054,9 @@ const messages = {
     "dashboard.hero.tightBalance": "Saldo sob pressão",
     "dashboard.hero.addTransaction": "Adicionar transação",
     "dashboard.summary.currentBalance": "Disponível neste mês",
+    "dashboard.summary.accumulatedBalance": "Saldo acumulado",
+    "dashboard.summary.accumulatedBalanceDescription":
+      "Até o mês selecionado, desde o primeiro movimento registrado",
     "transaction.goalContribution": "Aporte para meta de economia",
     "transaction.personalDebtPayment": "Pagamento de dívida pessoal",
     "dashboard.summary.predictedExpenses": "Previsto",
@@ -1656,6 +1662,9 @@ const spanishMessages = {
   "dashboard.quickActions.createBudget": "Crear presupuesto",
   "dashboard.quickActions.title": "Acciones rápidas",
   "dashboard.summary.currentBalance": "Disponible este mes",
+  "dashboard.summary.accumulatedBalance": "Saldo acumulado",
+  "dashboard.summary.accumulatedBalanceDescription":
+    "Hasta el mes seleccionado, desde el primer movimiento registrado",
   "transaction.goalContribution": "Aporte a meta de ahorro",
   "transaction.personalDebtPayment": "Abono de deuda personal",
   "dashboard.summary.totalExpenses": "Gastos totales",

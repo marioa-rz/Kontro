@@ -45,6 +45,9 @@ const translations: Record<string, string> = {
   "dashboard.expensesByCategory.description": "Spending by category",
   "dashboard.expensesByCategory.title": "Expenses by Category",
   "dashboard.summary.currentBalance": "Current Balance",
+  "dashboard.summary.accumulatedBalance": "Accumulated balance",
+  "dashboard.summary.accumulatedBalanceDescription":
+    "Since your first recorded transaction",
   "dashboard.summary.predictedExpenses": "Predicted Expenses",
   "dashboard.summary.totalExpenses": "Total Expenses",
   "dashboard.summary.totalIncome": "Total Income",
@@ -451,6 +454,7 @@ describe("dashboard component rendering", () => {
     const html = renderWithI18n(
       <SummaryCards
         summaryData={{
+          accumulatedBalance: 400,
           currentBalance: -200,
           predictedExpenses: 0,
           totalExpenses: 1200,
@@ -467,6 +471,8 @@ describe("dashboard component rendering", () => {
 
     expect(html).toContain("Current Balance");
     expect(html).toContain("Total Income");
+    expect(html).toContain("Accumulated balance");
+    expect(html).toContain("Since your first recorded transaction");
   });
 
   it("renders AnimatedCard with variant initial", () => {
