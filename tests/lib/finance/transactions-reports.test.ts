@@ -649,6 +649,7 @@ describe("getDashboardData", () => {
 
     const result = await getDashboardData("2026-07");
     expect(result.summaryData.totalIncome).toBe(0);
+    expect(result.summaryData.accumulatedBalance).toBe(0);
   });
 
   it("aggregates income, expenses, budgets, trends, and merges the latest transactions", async () => {
@@ -719,7 +720,20 @@ describe("getDashboardData", () => {
     ];
     const trendDataset = [
       row({ id: "trend-04", amount: 60, date: "2026-04-15" }),
+      row({
+        id: "trend-income-06",
+        amount: 3000,
+        kind: "income",
+        date: "2026-06-05",
+      }),
       row({ id: "trend-06", amount: 70, date: "2026-06-20" }),
+      row({
+        id: "trend-savings",
+        amount: 50,
+        categories: savingsCategory,
+        date: "2026-06-21",
+        kind: "saving",
+      }),
       row({
         id: "trend-07a",
         amount: 150,
@@ -819,6 +833,7 @@ describe("getDashboardData", () => {
     expect(result.summaryData.totalIncome).toBe(5000);
     expect(result.summaryData.totalExpenses).toBe(390);
     expect(result.summaryData.currentBalance).toBe(4210);
+    expect(result.summaryData.accumulatedBalance).toBe(3569);
     expect(result.summaryData.predictedExpenses).toBe(470);
     expect(result.summaryData.totalSaved).toBe(5300);
     expect(result.summaryData.trends.totalIncome).toBe(25);

@@ -33,6 +33,7 @@ Kontro is a Next.js App Router application backed by Supabase Auth and Supabase 
 - Kontro supports multiple authenticated people without shared financial workspaces. Every user-owned aggregate and row is scoped to one Supabase Auth user, and RLS is the database-level isolation boundary.
 - Transactions are income, expense, or saving records.
 - A saving record is not an expense. It contributes to savings progress and reduces spendable money in cash-flow summaries without inflating consumption totals.
+- The dashboard's accumulated balance sums recorded income minus consumption expenses, savings contributions, and personal-debt payments through the selected financial month. It starts with the ledger's recorded history and does not include an opening cash balance or account transfers.
 - Expenses can be split into installments; each occurrence is stored as its own transaction and grouped by shared installment metadata.
 - Installment deletion supports single, selected-and-following, and full-group scopes. Installment prepayment preserves the original transaction dates and writes `advanced_to_month` metadata so payment/invoice views move the obligation without changing purchase competence.
 - Monthly subscriptions are represented by future transaction rows whose `notes` start with `subscription`. There is no explicit paid/unpaid column, so scoped subscription deletion removes the selected occurrence and matching future rows while preserving earlier history.

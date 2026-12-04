@@ -93,6 +93,57 @@ type SummaryCardsProps = {
   onAddTransaction?: () => void;
 };
 
+type AccumulatedBalanceCardProps = {
+  value: number;
+  formatCurrency: (value: number) => string;
+  t: (key: string) => string;
+};
+
+function AccumulatedBalanceCard({
+  value,
+  formatCurrency,
+  t,
+}: AccumulatedBalanceCardProps) {
+  const color = value < 0 ? COLOR_NEGATIVE : COLOR_POSITIVE;
+  const palette = cardColor(color);
+
+  return (
+    <AnimatedCard index={4} className="mt-3 lg:mt-4">
+      <Card className="bg-card border-border overflow-hidden card-shadow">
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between lg:p-5">
+          <div className="flex items-center gap-3">
+            <div
+              className="rounded-xl p-2 lg:p-3"
+              style={{ background: palette.bg }}
+            >
+              <Wallet aria-hidden="true" className="size-5" style={{ color }} />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {t("dashboard.summary.accumulatedBalance")}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("dashboard.summary.accumulatedBalanceDescription")}
+              </p>
+            </div>
+          </div>
+          <p
+            className="text-xl font-bold sm:text-right lg:text-2xl"
+            style={{ color }}
+          >
+            <NumberCounter
+              value={value}
+              duration={800}
+              format={formatCurrency}
+              className="text-xl font-bold lg:text-2xl"
+            />
+          </p>
+        </CardContent>
+      </Card>
+    </AnimatedCard>
+  );
+}
+
 function buildSummaryCards(summaryData: SummaryData): SummaryCard[] {
   const balancePalette = cardColor(
     summaryData.currentBalance < 0 ? COLOR_NEGATIVE : COLOR_POSITIVE,
@@ -150,6 +201,11 @@ export function SummaryCards({
           />
         ))}
       </div>
+      <AccumulatedBalanceCard
+        value={summaryData.accumulatedBalance}
+        formatCurrency={formatCurrency}
+        t={t}
+      />
       <div className="flex flex-col items-center my-3 lg:my-4">
         <Button
           className="gap-2 w-[90%] h-10 text-background"

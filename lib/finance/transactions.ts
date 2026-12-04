@@ -295,6 +295,7 @@ export type SummaryData = {
   predictedExpenses: number;
   totalSaved: number;
   currentBalance: number;
+  accumulatedBalance: number;
   trends: {
     totalExpenses: number;
     totalIncome: number;
@@ -3621,14 +3622,30 @@ function isConsumptionExpense(transaction: Transaction) {
   return transaction.type === "expense" && !transaction.personalDebtId;
 }
 
+function calculateNetMovementBalance(transactions: Transaction[]) {
+  const income = sumTransactionsByType(transactions, "income");
+  const expenses = sumTransactionsByType(
+    transactions.filter(isConsumptionExpense),
+    "expense",
+  );
+  const savings = sumTransactionsByType(transactions, "saving");
+  const debtPayments = transactions
+    .filter((transaction) => transaction.personalDebtId)
+    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
+
+  return income - expenses - savings - debtPayments;
+}
+
 function buildDashboardSummaryData({
   transactions,
+  trendTransactions,
   previousTransactions,
   scheduledExpenseTransactions,
   totalSaved,
   previousTotalSaved,
 }: {
   transactions: Transaction[];
+  trendTransactions: Transaction[];
   previousTransactions: Transaction[];
   scheduledExpenseTransactions: Transaction[];
   totalSaved: number;
@@ -3636,11 +3653,7 @@ function buildDashboardSummaryData({
 }) {
   const totalIncome = sumTransactionsByType(transactions, "income");
   const expenseTransactions = transactions.filter(isConsumptionExpense);
-  const debtPayments = transactions
-    .filter((transaction) => transaction.personalDebtId)
-    .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
   const totalExpenses = sumTransactionsByType(expenseTransactions, "expense");
-  const totalMonthSavings = sumTransactionsByType(transactions, "saving");
   const previousTotalIncome = sumTransactionsByType(
     previousTransactions,
     "income",
@@ -3655,8 +3668,8 @@ function buildDashboardSummaryData({
   );
 
   return {
-    currentBalance:
-      totalIncome - totalExpenses - totalMonthSavings - debtPayments,
+    accumulatedBalance: calculateNetMovementBalance(trendTransactions),
+    currentBalance: calculateNetMovementBalance(transactions),
     predictedExpenses,
     totalExpenses,
     totalIncome,
@@ -3813,6 +3826,7 @@ function assembleDashboardData({
     paymentMethods: sourceData.paymentMethods,
     summaryData: buildDashboardSummaryData({
       transactions,
+      trendTransactions: sourceData.trendTransactions,
       previousTransactions,
       scheduledExpenseTransactions,
       totalSaved,
