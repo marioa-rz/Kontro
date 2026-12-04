@@ -2528,7 +2528,7 @@ function resolveGoalInput(
   createdAt: string | null,
 ) {
   const name = assertNonEmptyString(input.name, "Goal name");
-  const icon = assertNonEmptyString(input.icon, "Goal icon", 32);
+  const icon = input.icon.trim().slice(0, 32);
   const targetAmount = Number(input.targetAmount);
   const deadline = toIsoDate(input.deadline);
 
