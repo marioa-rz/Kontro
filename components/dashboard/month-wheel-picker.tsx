@@ -29,8 +29,9 @@ function opacityForDistance(distance: number) {
 
 function monthNames(locale: string) {
   return Array.from({ length: 12 }, (_, i) => {
-    const name = new Date(2020, i, 1).toLocaleDateString(locale, {
+    const name = new Date(Date.UTC(2020, i, 1)).toLocaleDateString(locale, {
       month: "long",
+      timeZone: "UTC",
     });
     return name.charAt(0).toUpperCase() + name.slice(1);
   });
@@ -61,6 +62,7 @@ function runInertia({
   clamp,
   setCenter,
   onSettle,
+  rafRef,
 }: {
   el: HTMLDivElement;
   initialVelocity: number;
@@ -68,11 +70,13 @@ function runInertia({
   clamp: (i: number) => number;
   setCenter: (i: number) => void;
   onSettle: () => void;
+  rafRef: React.RefObject<number | null>;
 }) {
   let velocity = initialVelocity;
 
   function frame() {
     if (Math.abs(velocity) < 0.6) {
+      rafRef.current = null;
       onSettle();
       return;
     }
@@ -81,10 +85,10 @@ function runInertia({
     el.scrollTop = top;
     setCenter(clamp(Math.round(top / ITEM_H)));
     velocity *= 0.92;
-    requestAnimationFrame(frame);
+    rafRef.current = requestAnimationFrame(frame);
   }
 
-  requestAnimationFrame(frame);
+  rafRef.current = requestAnimationFrame(frame);
 }
 
 interface WheelItemListProps {
@@ -144,17 +148,23 @@ interface WheelProps {
 function useWheelState({ items, index }: Pick<WheelProps, "items" | "index">) {
   const ref = useRef<HTMLDivElement>(null);
   const toRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const programmaticTargetRef = useRef<number | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const [center, setCenter] = useState(index);
 
   const clamp = (i: number) => Math.max(0, Math.min(items.length - 1, i));
 
-  // Init scroll position once
+  // Init scroll position once and clean up timers/rAF on unmount
   useEffect(() => {
     if (ref.current) {
       ref.current.scrollTop = index * ITEM_H;
       setCenter(index);
     }
+    return () => {
+      if (toRef.current) clearTimeout(toRef.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -163,22 +173,42 @@ function useWheelState({ items, index }: Pick<WheelProps, "items" | "index">) {
     if (!ref.current) return;
     const current = Math.round(ref.current.scrollTop / ITEM_H);
     if (current !== index) {
+      programmaticTargetRef.current = index;
       ref.current.scrollTo({ top: index * ITEM_H, behavior: "smooth" });
       setCenter(index);
     }
   }, [index]);
 
-  return { ref, toRef, dragRef, center, setCenter, clamp };
+  return {
+    ref,
+    toRef,
+    rafRef,
+    programmaticTargetRef,
+    dragRef,
+    center,
+    setCenter,
+    clamp,
+  };
 }
 
 function useWheelDragCapture({
   ref,
   dragRef,
   toRef,
-}: Pick<ReturnType<typeof useWheelState>, "ref" | "dragRef" | "toRef">) {
+  rafRef,
+  programmaticTargetRef,
+}: Pick<
+  ReturnType<typeof useWheelState>,
+  "ref" | "dragRef" | "toRef" | "rafRef" | "programmaticTargetRef"
+>) {
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (!ref.current) return;
     if (toRef.current) clearTimeout(toRef.current);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    programmaticTargetRef.current = null;
     dragRef.current = {
       startY: e.clientY,
       startTop: ref.current.scrollTop,
@@ -216,11 +246,20 @@ function useWheelSnapAndClick({
   items: WheelProps["items"];
   onCommit: WheelProps["onCommit"];
 }) {
-  const { ref, toRef, dragRef, clamp, setCenter } = state;
+  const {
+    ref,
+    toRef,
+    rafRef,
+    programmaticTargetRef,
+    dragRef,
+    clamp,
+    setCenter,
+  } = state;
 
   const snap = useCallback(() => {
     if (!ref.current) return;
     const idx = clamp(Math.round(ref.current.scrollTop / ITEM_H));
+    programmaticTargetRef.current = idx;
     ref.current.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
     onCommit(idx);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,11 +270,23 @@ function useWheelSnapAndClick({
     const idx = clamp(Math.round(ref.current.scrollTop / ITEM_H));
     setCenter(idx);
     if (dragRef.current) return;
+    if (programmaticTargetRef.current !== null) {
+      if (idx === programmaticTargetRef.current) {
+        programmaticTargetRef.current = null;
+      }
+      return;
+    }
     if (toRef.current) clearTimeout(toRef.current);
     toRef.current = setTimeout(snap, 160);
   }
 
   function handleClick(i: number) {
+    if (toRef.current) clearTimeout(toRef.current);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    programmaticTargetRef.current = i;
     ref.current?.scrollTo({ top: i * ITEM_H, behavior: "smooth" });
     setCenter(i);
     onCommit(i);
@@ -255,7 +306,7 @@ function useWheelPointerUp({
   snap: () => void;
   handleClick: (i: number) => void;
 }) {
-  const { ref, dragRef, clamp, setCenter } = state;
+  const { ref, dragRef, rafRef, clamp, setCenter } = state;
 
   function onPointerUp(e: ReactPointerEvent<HTMLDivElement>) {
     const d = dragRef.current;
@@ -285,7 +336,15 @@ function useWheelPointerUp({
     if (Math.abs(velocity) < 0.6) {
       settle();
     } else {
-      runInertia({ el, initialVelocity: velocity, max, clamp, setCenter, onSettle: settle });
+      runInertia({
+        el,
+        initialVelocity: velocity,
+        max,
+        clamp,
+        setCenter,
+        onSettle: settle,
+        rafRef,
+      });
     }
   }
 
@@ -405,6 +464,13 @@ function useMonthWheelPickerState({
   const [localMonth, setLocalMonth] = useState(month);
   const [localYear, setLocalYear] = useState(year);
   const [localYearIdx, setLocalYearIdx] = useState(Math.max(0, yearIdx));
+
+  useEffect(() => {
+    setLocalMonth(month);
+    setLocalYear(year);
+    const nextIdx = buildYears(year).indexOf(year);
+    setLocalYearIdx(Math.max(0, nextIdx));
+  }, [month, year]);
 
   function handleYearCommit(i: number) {
     setLocalYearIdx(i);

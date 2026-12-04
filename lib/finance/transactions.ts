@@ -23,6 +23,7 @@ import {
   addDaysToDateValue,
   getGuatemalaDateValue,
   getGuatemalaMonthValue,
+  isValidMonthValue,
 } from "@/lib/datetime/guatemala";
 import {
   type BudgetGroup,
@@ -467,30 +468,13 @@ const groupColors = {
 } as const satisfies Record<TransactionGroup, string>;
 
 const groupIcons = {
-  income: "💼",
-  needs: "🏠",
-  savings: "📈",
-  wants: "🎉",
+  income: "",
+  needs: "",
+  savings: "",
+  wants: "",
 } as const;
 
-const categoryIconMap: Record<string, string> = {
-  debt: "🧾",
-  debts: "🧾",
-  education: "📚",
-  food: "🛒",
-  health: "🏥",
-  housing: "🏠",
-  important: "⚡",
-  income: "💼",
-  investments: "📈",
-  leisure: "🎮",
-  other: "🏷️",
-  others: "🏷️",
-  reserve: "🛟",
-  shopping: "🛍️",
-  subscriptions: "🎬",
-  transportation: "🚗",
-};
+const categoryIconMap: Record<string, string> = {};
 
 const transactionSelect = `
   id,
@@ -735,7 +719,7 @@ function toCategoryLabelKey(categoryName: string, isDefault: boolean | null) {
 }
 
 function toCategoryIcon(categoryName: string, icon?: string | null) {
-  return icon?.trim() || categoryIconMap[normalizeLabel(categoryName)] || "🏷️";
+  return icon?.trim() || categoryIconMap[normalizeLabel(categoryName)] || "";
 }
 
 function toPaymentMethodLabelKey(
@@ -808,18 +792,14 @@ export async function getUserContext(
   };
 }
 
-function toUtcDateValue(value: string) {
+function toGuatemalaDateValueFromIso(value: string) {
   const parsedDate = new Date(value);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return null;
   }
 
-  return [
-    parsedDate.getUTCFullYear(),
-    String(parsedDate.getUTCMonth() + 1).padStart(2, "0"),
-    String(parsedDate.getUTCDate()).padStart(2, "0"),
-  ].join("-");
+  return getGuatemalaDateValue(parsedDate);
 }
 
 function assertDateNotBeforeUserCreated(
@@ -828,7 +808,7 @@ function assertDateNotBeforeUserCreated(
 ) {
   if (!userCreatedAt) return;
 
-  const userCreatedDate = toUtcDateValue(userCreatedAt);
+  const userCreatedDate = toGuatemalaDateValueFromIso(userCreatedAt);
 
   if (!userCreatedDate) return;
 
@@ -845,7 +825,7 @@ function assertDateNotBeforeUserCreated(
 function getUserCreatedMonth(userCreatedAt: string | null) {
   if (!userCreatedAt) return null;
 
-  const userCreatedDate = toUtcDateValue(userCreatedAt);
+  const userCreatedDate = toGuatemalaDateValueFromIso(userCreatedAt);
 
   if (!userCreatedDate) return null;
 
@@ -960,6 +940,7 @@ function getMonthOffsetValue(month: string, offset: number) {
 
 function getFinancialMonth(transaction: Transaction) {
   if (
+    transaction.type !== "expense" ||
     transaction.paymentMethodType !== "credit" ||
     (!transaction.paymentMethodClosingDay && !transaction.paymentMethodDueDay)
   ) {
@@ -984,7 +965,8 @@ function filterByFinancialMonth(
   includePrevious = false,
 ) {
   return transactions.filter((transaction) => {
-    const financialMonth = getFinancialMonth(transaction);
+    const financialMonth =
+      transaction.advancedToMonth ?? getFinancialMonth(transaction);
     return includePrevious ? financialMonth <= month : financialMonth === month;
   });
 }
@@ -1140,7 +1122,7 @@ function getPaymentsDueStatus(dateValue: string, today: string) {
 }
 
 function normalizeMonthValue(month?: string) {
-  return month?.match(/^\d{4}-\d{2}$/) ? month : getCurrentMonthValue();
+  return isValidMonthValue(month) ? month : getCurrentMonthValue();
 }
 
 function getMonthRange(month?: string) {
@@ -1668,7 +1650,7 @@ function mapTransactionFormCategories(
         {
           group: "wants" as DbCategoryGroup,
           id: "none",
-          icon: "🏷️",
+          icon: "",
           label: "none",
           monthlyLimit: 0,
         },
@@ -3520,7 +3502,10 @@ export async function getMonthlySummary(
 
   return {
     totalIncome: sumTransactionsByType(transactions, "income"),
-    totalExpenses: sumTransactionsByType(transactions, "expense"),
+    totalExpenses: sumTransactionsByType(
+      transactions.filter(isConsumptionExpense),
+      "expense",
+    ),
     totalSavings: sumTransactionsByType(transactions, "saving"),
   };
 }

@@ -17,7 +17,7 @@ import {
   updateTransactionAction,
   createPaymentMethodAction,
 } from "@/app/transactions/actions";
-import { getGuatemalaMonthValue } from "@/lib/datetime/guatemala";
+import { normalizeMonthValue } from "@/lib/datetime/guatemala";
 
 type TransactionsPageProps = {
   readonly searchParams?: Promise<{
@@ -29,15 +29,14 @@ type TransactionsPageProps = {
 
 function getNextMonthValue(month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
-  const nextMonth = new Date(year, monthNumber, 1);
+  const nextMonth = new Date(Date.UTC(year, monthNumber, 1));
 
-  return `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}`;
+  return `${nextMonth.getUTCFullYear()}-${String(nextMonth.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function resolveMonthParam(value: string | string[] | undefined): string {
-  return Array.isArray(value)
-    ? value[0]
-    : (value ?? getGuatemalaMonthValue());
+  const rawMonth = Array.isArray(value) ? value[0] : value;
+  return normalizeMonthValue(rawMonth);
 }
 
 function resolveFlagParam(value: string | string[] | undefined): boolean {
@@ -114,7 +113,7 @@ export default async function TransactionsPage({
   } = await getTransactionsPageData(selectedMonth, showPrevious, userContext);
 
   return (
-    <AppShell>
+    <AppShell userContext={userContext}>
       <TransactionsScreen
         categories={transactionFormOptions.categories}
         createCategoryAction={createCategoryAction}

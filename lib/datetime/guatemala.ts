@@ -21,6 +21,16 @@ export function getGuatemalaMonthValue(date = new Date()): string {
   return getGuatemalaDateValue(date).slice(0, 7);
 }
 
+const VALID_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function isValidMonthValue(value?: string | null): value is string {
+  return Boolean(value && VALID_MONTH_PATTERN.test(value));
+}
+
+export function normalizeMonthValue(month?: string | null): string {
+  return isValidMonthValue(month) ? month : getGuatemalaMonthValue();
+}
+
 export function addDaysToDateValue(dateValue: string, days: number): string {
   const date = new Date(`${dateValue}T00:00:00.000Z`);
   date.setUTCDate(date.getUTCDate() + days);

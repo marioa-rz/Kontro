@@ -19,6 +19,7 @@ import {
   withSelectedMonth,
 } from "@/components/dashboard/month-route";
 import { MonthWheelPicker } from "@/components/dashboard/month-wheel-picker";
+import { isValidMonthValue } from "@/lib/datetime/guatemala";
 import { useI18n } from "@/lib/i18n";
 import {
   getGreetingPeriodFromHour,
@@ -32,7 +33,7 @@ interface HeaderProps {
 }
 
 function isMonthValue(value: string | null) {
-  return Boolean(value?.match(/^\d{4}-\d{2}$/));
+  return isValidMonthValue(value);
 }
 
 function capitalizeFirstLetter(value: string) {
@@ -155,7 +156,7 @@ function DesktopGreeting({
   return (
     <div>
       <h1 className="text-2xl font-bold text-foreground">
-        <LocalTimeGreeting />, {userName} 👋
+        <LocalTimeGreeting />, {userName}
       </h1>
       <p className="text-sm text-muted-foreground mt-1">{t("dashboard.headerDescription")}</p>
     </div>
@@ -360,9 +361,11 @@ function useSelectedMonthNavigation({
   };
 
   const selectedMonthLabel = capitalizeFirstLetter(
-    new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-      new Date(selYear, selectedMonthZeroBased, 1),
-    ),
+    new Intl.DateTimeFormat(locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(selYear, selectedMonthZeroBased, 1))),
   );
 
   return { selYear, selectedMonthZeroBased, selectedMonthLabel, updateSelectedMonth };
