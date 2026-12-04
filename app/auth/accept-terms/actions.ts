@@ -12,10 +12,14 @@ export async function acceptTermsAction() {
     redirect("/");
   }
 
-  await supabase
+  const { error } = await supabase
     .from("profiles")
     .update({ terms_accepted: true })
     .eq("id", data.user.id);
+
+  if (error) {
+    throw new Error(`Unable to save terms acceptance: ${error.message}`);
+  }
 
   redirect("/dashboard");
 }

@@ -16,31 +16,40 @@ function revalidateDebtViews() {
   revalidatePath("/dashboard");
   revalidatePath("/debts");
   revalidatePath("/payments");
+  revalidatePath("/reports");
+  revalidatePath("/transactions");
 }
 
-export async function createPersonalDebtAction(formData: FormData) {
-  const input = z
-    .object({
-      counterparty: z.string().trim().max(160).optional(),
-      dueDate: z.union([z.literal(""), z.string().date()]).optional(),
-      name: z.string().trim().min(1).max(160),
-      principal: amountSchema,
-    })
-    .parse(Object.fromEntries(formData));
+const createPersonalDebtSchema = z.object({
+  counterparty: z.string().trim().max(160).optional(),
+  dueDate: z.union([z.literal(""), z.string().date()]).optional(),
+  name: z.string().trim().min(1).max(160),
+  principal: amountSchema,
+});
 
-  await createPersonalDebt(input);
+export async function createPersonalDebtAction(formData: FormData) {
+  const parsed = createPersonalDebtSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+  if (!parsed.success) return;
+
+  await createPersonalDebt(parsed.data);
   revalidateDebtViews();
 }
 
 export async function recordPersonalDebtPaymentAction(formData: FormData) {
-  const debtId = uuidSchema.parse(formData.get("debtId"));
-  const amount = amountSchema.parse(formData.get("amount"));
-  await recordPersonalDebtPayment(debtId, amount);
+  const debtId = uuidSchema.safeParse(formData.get("debtId"));
+  const amount = amountSchema.safeParse(formData.get("amount"));
+  if (!debtId.success || !amount.success) return;
+
+  await recordPersonalDebtPayment(debtId.data, amount.data);
   revalidateDebtViews();
 }
 
 export async function deletePersonalDebtAction(formData: FormData) {
-  const debtId = uuidSchema.parse(formData.get("debtId"));
-  await deletePersonalDebt(debtId);
+  const debtId = uuidSchema.safeParse(formData.get("debtId"));
+  if (!debtId.success) return;
+
+  await deletePersonalDebt(debtId.data);
   revalidateDebtViews();
 }
